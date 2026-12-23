@@ -6,6 +6,7 @@ use std::{
     process::{Command, ExitCode},
 };
 
+mod mcp;
 mod native;
 mod output;
 mod registry;

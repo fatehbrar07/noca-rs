@@ -9,6 +9,7 @@ cargo build --workspace --release --locked
 target/release/noca-rs version
 target/release/noca actions
 target/release/noca vm list -o json
+target/release/noca mcp list
 target/release/noca router route list
 target/release/noca router provider list
 target/release/noca transfer list demo
@@ -24,6 +25,8 @@ Help describes the full upstream command set. Most operations still require the 
 VM listing reads the local registry and linked sandbox IDs under a two-second VM lock. It does not start machines or check live reachability. A missing registry yields an empty list. VM files accessible to other users are rejected instead of changing permissions. Registry reads enforce user ownership, reject symlink components, and limit individual VM, sandbox and router files to 1 MiB. Malformed YAML errors omit input values. Timestamps are displayed as stored.
 
 Router listing checks the configured loopback endpoint. Provider status supports local providers and environment variables. Configurations containing credential references require the optional Go runtime for provider listing. This implementation does not start the router, resolve stored secrets or run guardrail checks. Multi-row route and provider tables use deterministic name order.
+
+MCP listing reads server names, transport types and summaries without starting commands or contacting servers. It supports --registry and the default credential root. It rejects symlinked files, non-regular files and registries larger than 1 MiB. YAML error messages omit input values. Other MCP operations still require Go.
 
 Transfer list and status inspect the local transfer journal. Inspecting publication can create a lock file. These commands do not move files. Malformed records and OS error messages can differ from Go.
 

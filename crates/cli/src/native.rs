@@ -19,6 +19,9 @@ pub fn dispatch(args: &[&str]) -> Option<io::Result<()>> {
             );
         }
     }
+    if let Some(result) = crate::mcp::dispatch(args) {
+        return Some(result);
+    }
     if let ["transfer", rest @ ..] = args {
         let argv = rest.iter().map(|s| s.to_string()).collect::<Vec<_>>();
         std::process::exit(noca_transfer::run(&argv));

@@ -84,3 +84,22 @@ with tempfile.TemporaryDirectory() as tmp:
     router.write_text('providers: {p: {api_key_ref: PRIVATE_CANARY}}')
     for binary in bins:
         assert invoke(binary,'router','provider','list')[0]!=0
+    compare('mcp','list')
+    compare('mcp','list','extra')
+    compare('mcp','list','--registry')
+    compare('mcp','list','--bad')
+    servers=root/'mcp'/'servers.yaml'
+    servers.write_text('''servers:
+  zeta: {command: /bin/false, summary: local, env_vars: {KEY: PRIVATE_CANARY}}
+  alpha: {url: https://example.invalid/mcp, summary: remote, authorization: PRIVATE_CANARY}
+''')
+    servers.chmod(0o600)
+    compare('mcp','list')
+    compare('-o','json','mcp','list')
+    compare('mcp','list','--registry',str(servers))
+    compare('mcp','--registry='+str(servers),'list')
+    compare('mcp','list','--registry','missing.yaml')
+    assert invoke(bins[0],'mcp','list')[1]==b'alpha\thttp\tremote\nzeta\tstdio\tlocal\n'
+    servers.write_text('servers: [PRIVATE_CANARY')
+    for binary in bins:
+        assert invoke(binary,'mcp','list')[0]!=0

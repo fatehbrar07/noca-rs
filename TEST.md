@@ -34,3 +34,5 @@ Run the transfer journal differential test explicitly with a trusted binary. CI 
 ```sh
 NOCA_REFERENCE_BIN="$PWD/$dir/noca-go" cargo test --locked -p noca-transfer --test differential -- --ignored
 ```
+
+The registry suite also covers MCP listing with missing and populated registries, custom paths, sorted HTTP and stdio rows, global output flags, malformed arguments and malformed YAML. Credential canaries must be absent from both output streams. The native implementation projects only command and summary fields, so validation of unused server fields can differ from upstream.
