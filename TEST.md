@@ -1,0 +1,19 @@
+# Compatibility evidence
+
+Reference 0807956d52a0da2664259973ceb5d1e9122dd00f. Run from the project root.
+
+```sh
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+cargo test --workspace --locked --target x86_64-unknown-linux-musl
+scripts/compat.sh ../NOCA-reference
+dir=target/x86_64-unknown-linux-musl/release
+python3 scripts/compare.py "$dir/noca-go" "$dir"
+```
+
+Local runs on ARM64 Linux passed the workspace suite on the host and under x86-64 QEMU. The differential run used the host Go build as the oracle and QEMU for the Rust executables. Each binary matched 266 CLI cases including two invocation forms for 124 generated help pages, version, actions, error and dry-run cases. Isolated install, reinstall and removal compared streams and file content/modes. A separate Bash completion comparison exercised the optional x86-64 Go handoff. These results only measure that surface. Help checks use data derived from upstream and do not demonstrate implementation of those commands.
+
+Regenerate the catalog with python3 scripts/catalog.py /absolute/path/to/noca-go. Review generated differences before accepting. Run scripts/inventory.sh to regenerate rust-anything analysis under target/inventory. The initial reports counted 264 Go source files, 43 agent Python files and 173 controller Python files. Tool scope can omit assets or mixed-language packages.
+
+Open gates include complete flag and PTY behavior, configuration interchange with Go, credential handling, policy enforcement, OpenShell, VM lifecycle and transfer, MCP, routing, tasks, TUI, upgrades, Python agent and controller replacement, native x86-64 Arch/Hyprland integration, packaging and release audit. No live service or credential tests were run.

@@ -1,0 +1,9 @@
+[package]
+name = "noca-skills"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[lib]
+name = "noca_skills"
+path = "src/lib.rs"
