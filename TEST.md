@@ -28,3 +28,9 @@ python3 scripts/registries.py "$dir/noca-go" "$dir"
 ```
 
 The suite passes no upstream fallback variable to Rust. It compares exact status, stdout and stderr for empty and populated VM registries, sandbox links, global output flags, route defaults, fixed router endpoints, provider key availability and transfer filtering/status. Negative checks exercise lock contention, permissions, a symlinked VM registry and secret canaries. All records and environment variables are synthetic. These checks cover local inspection only. Full VM, MCP and router service operation still requires separate verification.
+
+Run the transfer journal differential test explicitly with a trusted binary. CI builds the reference and runs this gate separately from offline tests.
+
+```sh
+NOCA_REFERENCE_BIN="$PWD/$dir/noca-go" cargo test --locked -p noca-transfer --test differential -- --ignored
+```

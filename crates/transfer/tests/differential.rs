@@ -33,16 +33,6 @@ impl Drop for TempDir {
     }
 }
 
-fn noca_go_path() -> Option<PathBuf> {
-    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let candidate = manifest_dir.join("../../../noca-go");
-    if candidate.is_file() {
-        Some(candidate)
-    } else {
-        None
-    }
-}
-
 fn run_go(
     bin: &Path,
     args: &[&str],
@@ -86,12 +76,12 @@ fn run_rs(args: &[&str], home: &Path, extra_root: Option<&Path>) -> (i32, String
 }
 
 #[test]
+#[ignore = "requires NOCA_REFERENCE_BIN pointing to the trusted pinned Go CLI"]
 fn matches_noca_go_on_disposable_home() {
-    let Some(go_bin) = noca_go_path() else {
-        eprintln!("skipping differential test: ../noca-go not found");
-        return;
-    };
-
+    let go_bin =
+        PathBuf::from(std::env::var_os("NOCA_REFERENCE_BIN").expect("set NOCA_REFERENCE_BIN"))
+            .canonicalize()
+            .expect("open reference executable");
     let tmp = TempDir::new("oracle");
     let home = tmp.path().join("home");
     let transfers = home

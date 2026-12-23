@@ -26,5 +26,6 @@ jobs:
       - run: scripts/compat.sh target/reference
       - run: |
           dir=target/x86_64-unknown-linux-musl/release
+          NOCA_REFERENCE_BIN="$PWD/$dir/noca-go" cargo test --locked -p noca-transfer --test differential -- --ignored
           python3 scripts/compare.py "$dir/noca-go" "$dir"
           python3 scripts/registries.py "$dir/noca-go" "$dir"
