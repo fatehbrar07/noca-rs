@@ -19,9 +19,21 @@ pub fn dispatch(args: &[&str]) -> Option<io::Result<()>> {
             );
         }
     }
+    if let ["transfer", rest @ ..] = args {
+        let argv = rest.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        std::process::exit(noca_transfer::run(&argv));
+    }
     if let ["agent-skill", rest @ ..] = args {
         let args = rest.iter().map(|s| s.to_string()).collect::<Vec<_>>();
         std::process::exit(noca_skills::run(&args));
+    }
+    if let Some((command, json)) = list_options(args) {
+        match command.as_slice() {
+            ["vm", "list"] => return Some(crate::vm::list(json)),
+            ["router", "route", "list"] => return Some(crate::routes::list(json)),
+            ["router", "provider", "list"] => return crate::routes::providers(json),
+            _ => (),
+        }
     }
     let mut words = Vec::new();
     let mut it = args.iter().copied();
@@ -75,4 +87,31 @@ pub fn dispatch(args: &[&str]) -> Option<io::Result<()>> {
         )))),
         _ => None,
     }
+}
+
+// Cobra persistent options may appear on either side of a subcommand.
+fn list_options<'a>(args: &[&'a str]) -> Option<(Vec<&'a str>, bool)> {
+    if !args.contains(&"list") {
+        return None;
+    }
+    let mut iter = args.iter().copied();
+    let mut output = "text";
+    let mut words = Vec::new();
+    while let Some(word) = iter.next() {
+        match word {
+            "-o" | "--output" => output = iter.next()?,
+            "--config" => {
+                iter.next()?;
+            }
+            "-v" | "--verbose" | "--verbose=true" | "--verbose=false" => (),
+            arg if arg.starts_with("--config=") => (),
+            arg if arg.starts_with("--output=") => output = arg.strip_prefix("--output=")?,
+            arg if arg.starts_with("-o") => {
+                output = arg.strip_prefix("-o")?.trim_start_matches('=')
+            }
+            arg if arg.starts_with('-') => return None,
+            arg => words.push(arg),
+        }
+    }
+    Some((words, output.trim().eq_ignore_ascii_case("json")))
 }

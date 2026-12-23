@@ -8,12 +8,24 @@ Experimental Linux Rust 2024 port of [NVIDIA/NOCA at 0807956d](https://github.co
 cargo build --workspace --release --locked
 target/release/noca-rs version
 target/release/noca actions
+target/release/noca vm list -o json
+target/release/noca router route list
+target/release/noca router provider list
+target/release/noca transfer list demo
 target/release/noca agent-skill install --agent codex --dry-run
 ```
 
-Both binaries share native version reporting, action documentation, generated upstream help and local agent-skill install/uninstall. Check dry-run output before changing skills. Installation replaces existing target directories and removal deletes their contents. A failed replacement can leave a missing directory. The separate noca-config library handles host path helpers and a flat YAML subset. It is not wired into a service. It cannot round-trip arbitrary YAML, validate every parent directory or safely migrate credential stores.
+Both binaries share native version reporting, action documentation, generated upstream help and local agent-skill install/uninstall. Check dry-run output before changing skills. Installation replaces existing target directories and removal deletes their contents. A failed replacement can leave a missing directory. The separate noca-config library handles host path helpers and a flat YAML subset. The CLI uses its path resolution for native registry reads. It cannot round-trip arbitrary YAML, validate every parent directory or safely migrate credential stores.
 
 Help describes the full upstream command set. Most operations still require the Go runtime. Without it unported operations fail. Some combinations of global flags, shorthand and malformed arguments differ from Cobra. Use the original executable directly for exact upstream behavior.
+
+## Native registry inspection
+
+VM listing reads the local registry and linked sandbox IDs under a two-second VM lock. It does not start machines or check live reachability. A missing registry yields an empty list. VM files accessible to other users are rejected instead of changing permissions. Registry reads enforce user ownership, reject symlink components, and limit individual VM, sandbox and router files to 1 MiB. Malformed YAML errors omit input values. Timestamps are displayed as stored.
+
+Router listing checks the configured loopback endpoint. Provider status supports local providers and environment variables. Configurations containing credential references require the optional Go runtime for provider listing. This implementation does not start the router, resolve stored secrets or run guardrail checks. Multi-row route and provider tables use deterministic name order.
+
+Transfer list and status inspect the local transfer journal. Inspecting publication can create a lock file. These commands do not move files. Malformed records and OS error messages can differ from Go.
 
 ## Optional x86-64 compatibility runtime
 

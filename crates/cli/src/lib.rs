@@ -7,6 +7,10 @@ use std::{
 };
 
 mod native;
+mod output;
+mod registry;
+mod routes;
+mod vm;
 fn execute() -> io::Result<()> {
     let args: Vec<_> = env::args_os().skip(1).collect();
     if let Some(words) = args.iter().map(|a| a.to_str()).collect::<Option<Vec<_>>>()

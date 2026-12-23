@@ -17,3 +17,14 @@ Local runs on ARM64 Linux passed the workspace suite on the host and under x86-6
 Regenerate the catalog with python3 scripts/catalog.py /absolute/path/to/noca-go. Review generated differences before accepting. Run scripts/inventory.sh to regenerate rust-anything analysis under target/inventory. The initial reports counted 264 Go source files, 43 agent Python files and 173 controller Python files. Tool scope can omit assets or mixed-language packages.
 
 Open gates include complete flag and PTY behavior, configuration interchange with Go, credential handling, policy enforcement, OpenShell, VM lifecycle and transfer, MCP, routing, tasks, TUI, upgrades, Python agent and controller replacement, native x86-64 Arch/Hyprland integration, packaging and release audit. No live service or credential tests were run.
+
+## Registry checks
+
+After building the compatibility runtime, run the additional isolated checks.
+
+```sh
+dir=target/x86_64-unknown-linux-musl/release
+python3 scripts/registries.py "$dir/noca-go" "$dir"
+```
+
+The suite passes no upstream fallback variable to Rust. It compares exact status, stdout and stderr for empty and populated VM registries, sandbox links, global output flags, route defaults, fixed router endpoints, provider key availability and transfer filtering/status. Negative checks exercise lock contention, permissions, a symlinked VM registry and secret canaries. All records and environment variables are synthetic. These checks cover local inspection only. Full VM, MCP and router service operation still requires separate verification.
