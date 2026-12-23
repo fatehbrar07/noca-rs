@@ -46,3 +46,20 @@ Only set NOCA_RS_UPSTREAM to a trusted absolute executable path. Unported comman
 ## Verification
 
 See [TEST.md](TEST.md) for reproducible checks and exclusions. The optional upstream runtime is built locally and outside the tracked Rust source. Retain applicable upstream third-party notices when distributing it.
+
+## Sandbox-side task inspection
+
+The workspace also builds a separate read-only agent executable. Run it inside the appropriate sandbox against its own trusted state directory. This reads local task data and can print private task content. It never selects a host sandbox or starts a model.
+
+```sh
+target/release/noca-agent-rs --state-dir "$state" list
+target/release/noca-agent-rs --state-dir "$state" status --task-id example
+target/release/noca-agent-rs --state-dir "$state" result --task-id example
+target/release/noca-agent-rs --state-dir "$state" events --task-id example --after 0 --limit 100
+```
+
+Only the four commands above and schema version 1 are supported. Use an explicit state directory. Agent configuration loading, model execution, task mutations and the host task command continue to require upstream components. The Rust reader does not validate every Python model or reproduce all argparse errors. JSON formatting can differ.
+
+The transport library validates the controller manifest and TLS file settings. Controller processes remain upstream. The audit library is an offline compatibility component for synthetic local ledger fixtures. It does not validate a live managed gateway or support a credential-backed ledger key. The public MCP audit command still requires the trusted upstream executable.
+
+Bundled SQLite requires a C toolchain. For the x86-64 musl target use x86_64-linux-musl-gcc, native x86-64 musl-gcc, or Zig 0.14.1 on PATH. The Cargo target configuration uses scripts/musl-cc unless CC_x86_64_unknown_linux_musl is supplied.

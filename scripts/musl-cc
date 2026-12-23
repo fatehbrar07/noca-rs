@@ -1,0 +1,9 @@
+#!/bin/bash
+set -eu
+if command -v x86_64-linux-musl-gcc >/dev/null; then exec x86_64-linux-musl-gcc "$@"; fi
+if [ "$(uname -m)" = x86_64 ] && command -v musl-gcc >/dev/null; then exec musl-gcc "$@"; fi
+args=()
+for arg in "$@"; do
+    if [[ "$arg" != --target=x86_64-unknown-linux-musl ]]; then args+=("$arg"); fi
+done
+exec zig cc -target x86_64-linux-musl "${args[@]}"

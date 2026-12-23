@@ -20,6 +20,7 @@ jobs:
           go-version-file: target/reference/go.mod
           cache-dependency-path: target/reference/go.sum
       - run: rustup target add x86_64-unknown-linux-musl
+      - run: sudo apt-get install -y musl-tools
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
@@ -29,3 +30,10 @@ jobs:
           NOCA_REFERENCE_BIN="$PWD/$dir/noca-go" cargo test --locked -p noca-transfer --test differential -- --ignored
           python3 scripts/compare.py "$dir/noca-go" "$dir"
           python3 scripts/registries.py "$dir/noca-go" "$dir"
+      - uses: astral-sh/setup-uv@v6
+      - run: |
+          export NOCA_CONTROLLERS="$PWD/target/reference/controllers"
+          cargo test --locked -p noca-transport --test transport_contract -- --ignored
+          export UV_PROJECT_ENVIRONMENT="$PWD/target/python-agent"
+          uv sync --project target/reference/agent --frozen --no-install-project --no-dev
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=target/reference/agent/src "$UV_PROJECT_ENVIRONMENT/bin/python" scripts/agent_compare.py target/x86_64-unknown-linux-musl/release/noca-agent-rs

@@ -36,3 +36,18 @@ NOCA_REFERENCE_BIN="$PWD/$dir/noca-go" cargo test --locked -p noca-transfer --te
 ```
 
 The registry suite also covers MCP listing with missing and populated registries, custom paths, sorted HTTP and stdio rows, global output flags, malformed arguments and malformed YAML. Credential canaries must be absent from both output streams. The native implementation projects only command and summary fields, so validation of unused server fields can differ from upstream.
+
+## Agent and controller checks
+
+With the pinned reference in the sibling NOCA-reference folder and uv installed, run these commands from the Rust workspace.
+
+```sh
+export NOCA_CONTROLLERS="$PWD/../NOCA-reference/controllers"
+cargo test --locked -p noca-transport --test transport_contract -- --ignored
+export UV_PROJECT_ENVIRONMENT="$PWD/target/python-agent"
+uv sync --project ../NOCA-reference/agent --frozen --no-install-project --no-dev
+cargo build --locked -p noca-agent-rs
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=../NOCA-reference/agent/src "$UV_PROJECT_ENVIRONMENT/bin/python" scripts/agent_compare.py target/debug/noca-agent-rs
+```
+
+The Python oracle initializes a disposable store using upstream code. Thirteen comparisons check decoded JSON, stderr and exit status, including absent tasks, multiple revisions, pending requests, missing artifacts, cursor pagination and unsupported schema. Use the release binary under target/x86_64-unknown-linux-musl/release for the emulated run. The controller test compares six TLS environment cases and the service manifest. Separate audit tests exercise synthetic Python-compatible Fernet records, ledger filtering and integrity errors. They do not establish end-to-end MCP authorization.
